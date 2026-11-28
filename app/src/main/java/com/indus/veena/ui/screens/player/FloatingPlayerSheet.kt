@@ -267,14 +267,12 @@ fun FullPlayerOverlay(
                     )
             )
         }
-        LaunchedEffect(queue?.songs, queue?.index) {
+        LaunchedEffect(queue?.songs) {
             if (queue == null) {
                 observedQueueSongs = null
             } else if (observedQueueSongs !== queue.songs) {
                 observedQueueSongs = queue.songs
                 queueListState.scrollToItem(0)
-            } else if (queue.index > 0) {
-                queueListState.animateScrollToItem(queue.index + 1)
             }
         }
         LazyColumn(
