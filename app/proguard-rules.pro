@@ -1,34 +1,47 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
-# Fix for missing classes in jsoup and rhino/mozilla javascript
--dontwarn com.google.re2j.**
--dontwarn java.beans.**
-
-# Also keep the contract (since the plugin uses it to implement)
 -keep class com.indus.veena.contract.** { *; }
+-keepclassmembers class com.indus.veena.contract.** { *; }
 
-# Keep Kotlinx Serialization generated classes if used
--keep class **$$serializer { *; }
+# Keep ExtensionHost implementation and Addon class loading infrastructure
+-keep class com.indus.veena.extension.** { *; }
+-keepclassmembers class com.indus.veena.extension.** { *; }
+
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod, AnnotationDefault
+
 -keepclassmembers class * {
     *** Companion;
 }
+-keepclassmembers class * {
+    @kotlinx.serialization.Serializable <fields>;
+}
+-keepclassmembers class * {
+    @kotlinx.serialization.SerialName <fields>;
+}
+-keep class **$$serializer { *; }
+-keepclassmembers class **$$serializer {
+    public static ** INSTANCE;
+}
+
+# Keep navigation destinations (Compose Navigation Serialization)
+-keep class com.indus.veena.navigation.** { *; }
+-keepclassmembers class com.indus.veena.navigation.** { *; }
+
+# Keep App Data Models, SQLite Entities & Backup Classes
+-keep class com.indus.veena.models.** { *; }
+-keepclassmembers class com.indus.veena.models.** { *; }
+-keep class com.indus.veena.database.** { *; }
+-keepclassmembers class com.indus.veena.database.** { *; }
+
+# Keep MediaSessionService implementation
+-keep class com.indus.veena.service.MusicService { *; }
+
+-keep class com.dokar.quickjs.** { *; }
+-keepclassmembers class com.dokar.quickjs.** { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+-dontwarn com.google.re2j.**
+-dontwarn java.beans.**
+-dontwarn org.jsoup.**
+
+# Line number table & source file for debugging stack traces
+-keepattributes SourceFile,LineNumberTable
