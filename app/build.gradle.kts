@@ -88,6 +88,7 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    ksp(libs.kotlin.metadata.jvm)
     implementation(project(":extension-contract"))
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
