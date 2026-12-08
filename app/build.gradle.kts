@@ -87,7 +87,7 @@ android {
 }
 
 dependencies {
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
     ksp(libs.kotlin.metadata.jvm)
     implementation(project(":extension-contract"))
     implementation(libs.androidx.navigation.compose)
@@ -97,7 +97,6 @@ dependencies {
     implementation(libs.androidx.palette.ktx)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.logging.interceptor)
     implementation(libs.coil.compose)
