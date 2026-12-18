@@ -47,15 +47,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -94,6 +97,7 @@ fun AddonsScreen(
         }
     }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var pendingInstallTarget by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     val tabs = listOf(stringResource(R.string.installed), stringResource(R.string.official), stringResource(R.string.community))
 
     Scaffold(
@@ -161,8 +165,8 @@ fun AddonsScreen(
                                         isOfficial = associatedCatalogItem?.isOfficial ?: false,
                                         updateVersion = updateInfo?.version,
                                         downloadProgress = progress,
-                                        onUpdate = { updateInfo?.let { viewModel.installAddon(item.id, it.downloadUrl, item.name) } },
-                                        onRedownload = { viewModel.installAddon(item.id, associatedCatalogItem?.downloadUrl ?: "", item.name) },
+                                        onUpdate = { updateInfo?.let { pendingInstallTarget = Triple(item.id, it.downloadUrl, item.name) } },
+                                        onRedownload = { pendingInstallTarget = Triple(item.id, associatedCatalogItem?.downloadUrl ?: "", item.name) },
                                         onDelete = { viewModel.deleteAddon(item.id, item.name) }
                                     )
                                 }
@@ -174,16 +178,53 @@ fun AddonsScreen(
                         if (officialList.isEmpty() && !isRefreshing) {
                             EmptyStatePlaceholder(stringResource(R.string.official_addons_are_not_available_as_of_now))
                         } else {
-                            StoreAddonList(officialList, localInstalled, downloadProgress, updateStatusMap, viewModel::installAddon, viewModel::deleteAddon)
+                            StoreAddonList(
+                                officialList,
+                                localInstalled,
+                                downloadProgress,
+                                updateStatusMap,
+                                onInstall = { id, url, name -> pendingInstallTarget = Triple(id, url, name) },
+                                onDelete = viewModel::deleteAddon
+                            )
                         }
                     }
                     2 -> {
                         val communityList = catalog.filter { !it.isOfficial }
-                        StoreAddonList(communityList, localInstalled, downloadProgress, updateStatusMap, viewModel::installAddon, viewModel::deleteAddon)
+                        StoreAddonList(
+                            communityList,
+                            localInstalled,
+                            downloadProgress,
+                            updateStatusMap,
+                            onInstall = { id, url, name -> pendingInstallTarget = Triple(id, url, name) },
+                            onDelete = viewModel::deleteAddon
+                        )
                     }
                 }
             }
         }
+    }
+
+    pendingInstallTarget?.let { (id, downloadUrl, name) ->
+        AlertDialog(
+            onDismissRequest = { pendingInstallTarget = null },
+            title = { Text(stringResource(R.string.addon_install_consent_title)) },
+            text = { Text(stringResource(R.string.addon_install_consent_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.installAddon(id, downloadUrl, name)
+                        pendingInstallTarget = null
+                    }
+                ) {
+                    Text(stringResource(R.string.install))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingInstallTarget = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 }
 

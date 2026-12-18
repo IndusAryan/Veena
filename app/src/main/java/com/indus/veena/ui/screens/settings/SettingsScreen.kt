@@ -99,6 +99,7 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showQualityDialog by remember { mutableStateOf(false) }
     var showDownloadQualityDialog by remember { mutableStateOf(false) }
+    var showAutoUpdateConsentDialog by remember { mutableStateOf(false) }
     val currentDownloadQuality by viewModel.currentDownloadQuality.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -207,12 +208,23 @@ fun SettingsScreen(
                     onClick = { onAddonsClick() }
                 )
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                val onToggleAutoUpdate = {
+                    if (!autoUpdateAddons) {
+                        showAutoUpdateConsentDialog = true
+                    } else {
+                        viewModel.setAutoUpdateAddons(false)
+                    }
+                }
                 SettingsRow(
                     icon = Icons.Outlined.Extension,
                     title = stringResource(R.string.update_addons_automatically),
-                    subtitle = stringResource(R.string.check_for_updates_on_app_start),
-                    trailingContent = { Switch(checked = autoUpdateAddons, onCheckedChange = viewModel::setAutoUpdateAddons) },
-                    onClick = { viewModel.setAutoUpdateAddons(!autoUpdateAddons) }
+                    subtitle = if (autoUpdateAddons) {
+                        stringResource(R.string.check_for_updates_on_app_start_enabled)
+                    } else {
+                        stringResource(R.string.check_for_updates_on_app_start_disabled)
+                    },
+                    trailingContent = { Switch(checked = autoUpdateAddons, onCheckedChange = { onToggleAutoUpdate() }) },
+                    onClick = { onToggleAutoUpdate() }
                 )
             }
 
@@ -335,6 +347,29 @@ fun SettingsScreen(
                     DataStoreKeys.AudioQuality.HIGH   -> stringResource(R.string.high_best_audio)
                     DataStoreKeys.AudioQuality.MEDIUM -> stringResource(R.string.standard_balanced)
                     DataStoreKeys.AudioQuality.LOW    -> stringResource(R.string.low_save_storage)
+                }
+            }
+        )
+    }
+
+    if (showAutoUpdateConsentDialog) {
+        AlertDialog(
+            onDismissRequest = { showAutoUpdateConsentDialog = false },
+            title = { Text(stringResource(R.string.auto_update_consent_title)) },
+            text = { Text(stringResource(R.string.auto_update_consent_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.setAutoUpdateAddons(true)
+                        showAutoUpdateConsentDialog = false
+                    }
+                ) {
+                    Text(stringResource(R.string.enable))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAutoUpdateConsentDialog = false }) {
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )

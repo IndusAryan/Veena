@@ -231,4 +231,11 @@
     <string name="queue_end">End of queue</string>
     <string name="queue_favourite_failed">Could not update favourites</string>
     <string name="queue_show">Show queue</string>
+    <string name="check_for_updates_on_app_start_disabled">Off. Auto-downloading external add-on binaries is disabled.</string>
+    <string name="check_for_updates_on_app_start_enabled">On. Automatically downloads external executable add-on binaries (bypasses F-Droid checks if using F-droid APK).</string>
+    <string name="auto_update_consent_title">Enable Automatic Addon Updates?</string>
+    <string name="auto_update_consent_message">Enabling automatic updates will automatically download and execute binary code (.veena packages) from external sources on startup. External binaries bypass F-Droid\'s security checks. Are you sure you want to enable automatic updates?</string>
+    <string name="addon_install_consent_title">Install External Addon?</string>
+    <string name="addon_install_consent_message">Installing external add-ons downloads and executes binary DEX code (.veena packages) from external repositories. External binaries bypass F-Droid\'s security review and checks. Do you want to proceed?</string>
+    <string name="enable">Enable</string>
 </resources>
