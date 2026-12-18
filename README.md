@@ -153,7 +153,7 @@ Veena is a content aggregator and a specialized browser for music services.
 
 ## 📄 License
 
-Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
 
 Any redistribution or modification must remain open-source under the same license. Commercial redistribution without attribution or license compliance is strictly prohibited.
 
